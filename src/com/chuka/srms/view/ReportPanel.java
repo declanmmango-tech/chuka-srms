@@ -6,6 +6,10 @@ import com.chuka.srms.service.ReportService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class ReportPanel extends JPanel {
     private final ReportService service = new ReportService();
@@ -35,6 +39,7 @@ public class ReportPanel extends JPanel {
         JButton tutorReport = new JButton("Tutor Load");
         JButton gradReport = new JButton("Graduation Eligibility");
         JButton probReport = new JButton("On Probation");
+        JButton exportBtn = new JButton("Export to TXT");
         JButton clear = new JButton("Clear Output");
 
         btns.add(transcript);
@@ -42,6 +47,7 @@ public class ReportPanel extends JPanel {
         btns.add(tutorReport);
         btns.add(gradReport);
         btns.add(probReport);
+        btns.add(exportBtn);
         btns.add(clear);
         add(btns, BorderLayout.SOUTH);
 
@@ -81,6 +87,7 @@ public class ReportPanel extends JPanel {
             } catch (Exception ex) { err(ex); }
         });
 
+        exportBtn.addActionListener(e -> doExport());
         clear.addActionListener(e -> output.setText(""));
 
         // Role-based lock for STUDENT users
@@ -90,11 +97,35 @@ public class ReportPanel extends JPanel {
             arg1Field.setText(linkedId != null ? linkedId : "");
             arg1Field.setEditable(false);
 
-            // Disable admin-only reports
             courseReport.setEnabled(false);
             tutorReport.setEnabled(false);
             gradReport.setEnabled(false);
             probReport.setEnabled(false);
+        }
+    }
+
+    private void doExport() {
+        String text = output.getText();
+        if (text == null || text.isBlank()) {
+            JOptionPane.showMessageDialog(this,
+                    "Nothing to export. Generate a report first.",
+                    "Export", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save Report As");
+        chooser.setSelectedFile(new File("report.txt"));
+        int result = chooser.showSaveDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            try {
+                Path path = chooser.getSelectedFile().toPath();
+                Files.writeString(path, text, StandardCharsets.UTF_8);
+                JOptionPane.showMessageDialog(this,
+                        "Report saved to:\n" + path.toAbsolutePath(),
+                        "Export", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                err(ex);
+            }
         }
     }
 

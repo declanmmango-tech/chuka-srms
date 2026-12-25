@@ -2,10 +2,9 @@ package com.chuka.srms.view;
 
 import com.chuka.srms.model.User;
 import com.chuka.srms.service.AuthService;
-
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 
 public class UserManagementPanel extends JPanel {
     private final AuthService auth = new AuthService();
@@ -81,7 +80,7 @@ public class UserManagementPanel extends JPanel {
             }
         } catch (Exception ex) { err(ex); }
     }
-git remote set-url origin https://declanmmango-tech:YOUR_TOKEN@github.com/declanmmango-tech/chuka-srms.git 
+    
     private void clearForm() {
         usernameField.setText("");
         passwordField.setText("");
