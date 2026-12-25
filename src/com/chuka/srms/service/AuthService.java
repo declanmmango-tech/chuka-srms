@@ -1,12 +1,13 @@
 package com.chuka.srms.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import com.chuka.srms.dao.UserDAO;
 import com.chuka.srms.model.User;
 import com.chuka.srms.util.DAOFactory;
 import com.chuka.srms.util.LoggingUtil;
 import com.chuka.srms.util.PasswordUtil;
-import java.util.List;
-import java.util.Optional;
 
 public class AuthService {
     private static User currentUser;
@@ -55,6 +56,25 @@ public class AuthService {
         currentUser.setPasswordHash(PasswordUtil.hash(newPassword));
         dao.updateUser(currentUser);
         LoggingUtil.info("Password changed for user: " + currentUser.getUsername());
+    }
+
+    /**
+     * Admin-only: reset any user's password without knowing the old one.
+     */
+    public void adminResetPassword(String targetUsername, String newPassword) throws Exception {
+        if (currentUser == null || currentUser.getRole() != User.Role.ADMIN)
+            throw new IllegalStateException("Only an admin can reset passwords.");
+        if (newPassword == null || newPassword.length() < 4)
+            throw new IllegalArgumentException("New password must be at least 4 characters.");
+
+        Optional<User> opt = dao.getUserByUsername(targetUsername);
+        if (opt.isEmpty())
+            throw new IllegalArgumentException("User not found: " + targetUsername);
+
+        User target = opt.get();
+        target.setPasswordHash(PasswordUtil.hash(newPassword));
+        dao.updateUser(target);
+        LoggingUtil.info("Admin reset password for user: " + targetUsername);
     }
 
     public void registerAdmin(String username, String password) throws Exception {

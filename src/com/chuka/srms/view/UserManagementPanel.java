@@ -1,10 +1,21 @@
 package com.chuka.srms.view;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 import com.chuka.srms.model.User;
 import com.chuka.srms.service.AuthService;
-import java.awt.*;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 
 public class UserManagementPanel extends JPanel {
     private final AuthService auth = new AuthService();
@@ -33,10 +44,12 @@ public class UserManagementPanel extends JPanel {
         JPanel btns = new JPanel(new FlowLayout());
         JButton addStudentUser = new JButton("Create Student User");
         JButton addAdminUser = new JButton("Create Admin User");
+        JButton resetPassword = new JButton("Reset Password");
         JButton refresh = new JButton("Refresh");
         JButton clear = new JButton("Clear Form");
         btns.add(addStudentUser);
         btns.add(addAdminUser);
+        btns.add(resetPassword);
         btns.add(refresh);
         btns.add(clear);
         add(btns, BorderLayout.SOUTH);
@@ -62,10 +75,40 @@ public class UserManagementPanel extends JPanel {
             } catch (Exception ex) { err(ex); }
         });
 
+        resetPassword.addActionListener(e -> doResetPassword());
         refresh.addActionListener(e -> loadAll());
         clear.addActionListener(e -> clearForm());
 
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                int r = table.getSelectedRow();
+                usernameField.setText(model.getValueAt(r, 0).toString());
+                studentIdField.setText(
+                        model.getValueAt(r, 2) == null ? "" : model.getValueAt(r, 2).toString());
+            }
+        });
+
         loadAll();
+    }
+
+    private void doResetPassword() {
+        String target = usernameField.getText().trim();
+        if (target.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Select a user in the table or enter a username first.",
+                    "Reset Password", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String newPw = JOptionPane.showInputDialog(this,
+                "Enter new password for '" + target + "':",
+                "Reset Password", JOptionPane.PLAIN_MESSAGE);
+        if (newPw == null) return;
+
+        try {
+            auth.adminResetPassword(target, newPw);
+            JOptionPane.showMessageDialog(this,
+                    "Password reset for user: " + target);
+        } catch (Exception ex) { err(ex); }
     }
 
     private void loadAll() {
@@ -80,7 +123,7 @@ public class UserManagementPanel extends JPanel {
             }
         } catch (Exception ex) { err(ex); }
     }
-    
+
     private void clearForm() {
         usernameField.setText("");
         passwordField.setText("");
