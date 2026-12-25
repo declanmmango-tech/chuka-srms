@@ -1,9 +1,0 @@
-out/
-*.class
-data/
-logs/
-config.properties
-lib/*.jar
-.vscode/
-.idea/
-*.iml

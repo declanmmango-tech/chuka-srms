@@ -81,7 +81,7 @@ public class UserManagementPanel extends JPanel {
             }
         } catch (Exception ex) { err(ex); }
     }
-
+git remote set-url origin https://declanmmango-tech:YOUR_TOKEN@github.com/declanmmango-tech/chuka-srms.git 
     private void clearForm() {
         usernameField.setText("");
         passwordField.setText("");
