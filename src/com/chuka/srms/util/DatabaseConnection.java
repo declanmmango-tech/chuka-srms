@@ -10,13 +10,19 @@ public class DatabaseConnection {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
+            LoggingUtil.severe("MySQL JDBC Driver not found", e);
             throw new SQLException("MySQL JDBC Driver not found. Check lib folder.", e);
         }
-        return DriverManager.getConnection(
-                Config.getDbUrl(),
-                Config.getDbUser(),
-                Config.getDbPassword()
-        );
+        try {
+            return DriverManager.getConnection(
+                    Config.getDbUrl(),
+                    Config.getDbUser(),
+                    Config.getDbPassword()
+            );
+        } catch (SQLException e) {
+            LoggingUtil.severe("Database connection failed: " + e.getMessage(), e);
+            throw e;
+        }
     }
 
     public static void closeConnection(Connection connection) {
@@ -24,7 +30,7 @@ public class DatabaseConnection {
             try {
                 connection.close();
             } catch (SQLException e) {
-                System.err.println("Error closing DB connection: " + e.getMessage());
+                LoggingUtil.severe("Error closing DB connection: " + e.getMessage(), e);
             }
         }
     }

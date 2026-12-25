@@ -3,13 +3,12 @@ package com.chuka.srms.view;
 import com.chuka.srms.model.User;
 import com.chuka.srms.service.AuthService;
 import com.chuka.srms.service.ReportService;
-
-import javax.swing.*;
 import java.awt.*;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.swing.*;
 
 public class ReportPanel extends JPanel {
     private final ReportService service = new ReportService();
