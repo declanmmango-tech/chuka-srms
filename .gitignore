@@ -7,3 +7,4 @@ lib/*.jar
 .vscode/
 .idea/
 *.iml
+target/
