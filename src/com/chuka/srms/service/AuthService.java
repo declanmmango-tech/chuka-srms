@@ -1,8 +1,8 @@
 package com.chuka.srms.service;
 
 import com.chuka.srms.dao.UserDAO;
-import com.chuka.srms.dao.file.UserFileDAO;
 import com.chuka.srms.model.User;
+import com.chuka.srms.util.DAOFactory;
 import com.chuka.srms.util.LoggingUtil;
 import com.chuka.srms.util.PasswordUtil;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public class AuthService {
     private static User currentUser;
-    private final UserDAO dao = new UserFileDAO();
+    private final UserDAO dao = DAOFactory.userDAO();
 
     public boolean login(String username, String password) throws Exception {
         Optional<User> opt = dao.getUserByUsername(username);

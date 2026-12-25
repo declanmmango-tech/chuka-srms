@@ -7,7 +7,6 @@ import com.chuka.srms.dao.file.*;
 public final class DAOFactory {
     public enum Mode { FILE, DATABASE }
 
-    // Read the mode from config.properties (FILE or DATABASE)
     public static Mode MODE = "DATABASE".equalsIgnoreCase(Config.getMode())
             ? Mode.DATABASE : Mode.FILE;
 
@@ -30,5 +29,8 @@ public final class DAOFactory {
     }
     public static CourseAllocationDAO allocationDAO() {
         return MODE == Mode.FILE ? new CourseAllocationFileDAO() : new CourseAllocationDatabaseDAO();
+    }
+    public static UserDAO userDAO() {
+        return MODE == Mode.FILE ? new UserFileDAO() : new UserDatabaseDAO();
     }
 }

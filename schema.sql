@@ -57,6 +57,14 @@ CREATE TABLE IF NOT EXISTS course_allocations (
     FOREIGN KEY (tutor_id) REFERENCES tutors(tutor_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    username VARCHAR(50) PRIMARY KEY,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    linked_student_id VARCHAR(50),
+    FOREIGN KEY (linked_student_id) REFERENCES students(student_id) ON DELETE SET NULL
+);
+
 -- Sample data for testing
 INSERT INTO students VALUES
 ('CHUKA/COMP/2023/001','Alice','Smith','2002-09-01','Computer Science',1,1,'Active'),
