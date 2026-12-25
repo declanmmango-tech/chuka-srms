@@ -20,6 +20,11 @@ public class AuthService {
         }
         User u = opt.get();
         if (PasswordUtil.matches(password, u.getPasswordHash())) {
+            if (u.getPasswordHash() != null && !u.getPasswordHash().startsWith("$2")) {
+                u.setPasswordHash(PasswordUtil.hash(password));
+                dao.updateUser(u);
+                LoggingUtil.info("Upgraded password hash to BCrypt for " + username);
+            }
             currentUser = u;
             LoggingUtil.info("Login successful: " + username + " (" + u.getRole() + ")");
             return true;
@@ -37,6 +42,19 @@ public class AuthService {
 
     public static User getCurrentUser() {
         return currentUser;
+    }
+
+    public void changePassword(String oldPassword, String newPassword) throws Exception {
+        if (currentUser == null)
+            throw new IllegalStateException("No user is logged in.");
+        if (!PasswordUtil.matches(oldPassword, currentUser.getPasswordHash()))
+            throw new IllegalArgumentException("Current password is incorrect.");
+        if (newPassword == null || newPassword.length() < 4)
+            throw new IllegalArgumentException("New password must be at least 4 characters.");
+
+        currentUser.setPasswordHash(PasswordUtil.hash(newPassword));
+        dao.updateUser(currentUser);
+        LoggingUtil.info("Password changed for user: " + currentUser.getUsername());
     }
 
     public void registerAdmin(String username, String password) throws Exception {

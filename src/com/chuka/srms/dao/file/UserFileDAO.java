@@ -3,10 +3,11 @@ package com.chuka.srms.dao.file;
 import com.chuka.srms.dao.UserDAO;
 import com.chuka.srms.model.User;
 import com.chuka.srms.util.FileUtil;
-
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -16,6 +17,24 @@ public class UserFileDAO implements UserDAO {
     @Override
     public void addUser(User user) throws Exception {
         FileUtil.writeLine(FILE, user.toString(), true);
+    }
+
+    @Override
+    public void updateUser(User user) throws Exception {
+        List<String> out = new ArrayList<>();
+        boolean found = false;
+        for (String l : FileUtil.readAllLines(FILE)) {
+            if (l.isBlank()) continue;
+            User u = User.fromString(l);
+            if (u.getUsername().equalsIgnoreCase(user.getUsername())) {
+                out.add(user.toString());
+                found = true;
+            } else {
+                out.add(l);
+            }
+        }
+        if (!found) throw new NoSuchElementException("User not found: " + user.getUsername());
+        FileUtil.writeAllLines(FILE, out);
     }
 
     @Override
